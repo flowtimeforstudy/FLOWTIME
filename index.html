@@ -81,6 +81,9 @@ header nav{background:#1c1c1e;border:1px solid var(--line);border-radius:99px;pa
 :root[data-theme=light] .chart i{background:#d1d1d6}:root[data-theme=light] .chart .on{color:#111113}:root[data-theme=light] .chart .on i{background:#30d158}:root[data-theme=light] .chart u{background:#111113;color:#fff}
 :root[data-theme=light] :is(.task.ok,.pos,.brkbtn,.dh span){color:#178a3d}
 </style><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke-width='5' stroke-linecap='round'%3E%3Ccircle cx='24' cy='24' r='24' fill='%23000'/%3E%3Cg transform='translate(4.8 4.8) scale(.8)'%3E%3Cpath d='M24 6a18 18 0 1 1-18 18' stroke='%23fff'/%3E%3Cpath d='M6 24A18 18 0 0 1 15 8.4' stroke='%2330d158'/%3E%3Ccircle cx='24' cy='6' r='5' fill='%2330d158'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="icon-192.png">
 </head><body><main>
 <header><h1><a tabindex="0" role="button" data-h="" style="color:inherit;cursor:pointer"><span>FLOWTIME</span></a></h1><nav id="nav"></nav></header>
 <div class="cols"><div id="panel"></div><div id="view"></div></div>
@@ -182,4 +185,5 @@ addEventListener('keydown',e=>{if(e.code==='Space'&&!e.target.closest('button,in
 setInterval(tick,30);render();enter($('header'),0,-80);enter($('#view'),0,120,150);enter($('#panel'),120,0,300);
 </script>
   <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "a6009de27af3486b9a3ece0f62347529"}'></script><!-- End Cloudflare Web Analytics -->
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body></html>
