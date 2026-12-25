@@ -177,4 +177,6 @@ addEventListener('hashchange',intro);
 addEventListener('hashchange',()=>{if(tab()!=='stats'||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const o={duration:300,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'};$('.use')?.animate([{opacity:0,transform:'translateY(60px)'},{opacity:1,transform:'none'}],o);document.querySelectorAll('.chart i').forEach((b,i)=>b.animate([{height:'0px',minHeight:'0px'},{height:b.style.height}],{...o,delay:60+i*35}))});
 addEventListener('keydown',e=>{if(e.code==='Space'&&!e.target.closest('button,input,a')){e.preventDefault();toggle();save();render()}});
 setInterval(tick,30);render();enter($('header'),0,-80);enter($('#view'),0,120,150);enter($('#panel'),120,0,300);
-</script></body></html>
+</script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "a6009de27af3486b9a3ece0f62347529"}'></script><!-- End Cloudflare Web Analytics -->
+</body></html>
