@@ -80,6 +80,7 @@ header nav{background:#1c1c1e;border:1px solid var(--line);border-radius:99px;pa
 :root[data-theme=light] :is(.go,.seg button.go,header nav a.on){background:#111113;border-color:#111113;color:#fff}
 :root[data-theme=light] .chart i{background:#d1d1d6}:root[data-theme=light] .chart .on{color:#111113}:root[data-theme=light] .chart .on i{background:#30d158}:root[data-theme=light] .chart u{background:#111113;color:#fff}
 :root[data-theme=light] :is(.task.ok,.pos,.brkbtn,.dh span){color:#178a3d}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;align-items:center;background:#1c1c1e;color:#fff;border:1px solid #ffffff33;border-radius:99px;padding:8px 8px 8px 18px;z-index:20;width:max-content;max-width:92vw;font-size:14px}#toast button{background:#30d158;color:#04210c;border:0;border-radius:99px;padding:6px 14px;white-space:nowrap}
 </style><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke-width='5' stroke-linecap='round'%3E%3Ccircle cx='24' cy='24' r='24' fill='%23000'/%3E%3Cg transform='translate(4.8 4.8) scale(.8)'%3E%3Cpath d='M24 6a18 18 0 1 1-18 18' stroke='%23fff'/%3E%3Cpath d='M6 24A18 18 0 0 1 15 8.4' stroke='%2330d158'/%3E%3Ccircle cx='24' cy='6' r='5' fill='%2330d158'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#000000">
@@ -144,6 +145,7 @@ return `<div class="use"><div class="dh"><strong>${x.d.toLocaleDateString('en-GB
 settings(){const custom=S.co??![3,4,5,6].includes(S.ratio);return `<h2>Break length</h2><div class="seg">${[3,4,5,6].map(n=>btn('ratio','1/'+n,!custom&&S.ratio===n?'go':'',n)).join('')}</div>
 <div class="cust">${btn('custom','Custom',custom||![3,4,5,6].includes(S.ratio)?'go':'')}${custom?`<label for="custom">1 /</label><input id="custom" type="number" min="1" max="60" value="${S.ratio}">`:''}</div>
 <h2>Theme</h2><div class="seg two">${['light','dark'].map(x=>btn('theme',x.toUpperCase(),(S.theme||'dark')===x?'go':'',x)).join('')}</div>
+<h2>Backup</h2><div class="seg two"><button id="exp">Export</button><button id="imp">Import</button></div><input type="file" id="file" accept=".json,application/json" hidden>
 <p class="mu">Your data is saved in this browser only.</p>`}};
 function render(){const lt=S.theme==='light';document.documentElement.dataset.theme=lt?'light':'dark';document.body.style.setProperty('--ac',S.brk?'#30d158':lt?'#111113':'#fff');document.body.style.setProperty('--bc',lt?'#178a3d':'#30d158');
 $('#nav').innerHTML=['tasks','stats','settings'].map(t=>`<a tabindex="0" role="button" data-h="${t===tab()?'':t}" style="cursor:pointer" class="${t===tab()?'on':''}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${t}"><path d="${{tasks:'M3 6l2 2 3-4M3 17l2 2 3-4M12 6h9M12 12h9M12 18h9',stats:'M4 3v17h17M9 16v-4M13.5 16V7M18 16v-6',settings:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM10.5 2.5h3l.5 2.7 2 .9 2.3-1.6 2.1 2.1-1.6 2.3.9 2 2.7.5v3l-2.7.5-.9 2 1.6 2.3-2.1 2.1-2.3-1.6-2 .9-.5 2.7h-3l-.5-2.7-2-.9-2.3 1.6-2.1-2.1 1.6-2.3-.9-2-2.7-.5v-3l2.7-.5.9-2-1.6-2.3 2.1-2.1 2.3 1.6 2-.9z'}[t]}"/></svg></a>`).join('');
@@ -151,7 +153,15 @@ const typed=$('#name')?.value;$('#view').innerHTML=views.timer();$('#panel').inn
 let AC;const audio=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}return AC};
 document.addEventListener('pointerdown',audio);document.addEventListener('keydown',audio);
 function ring(){const a=audio();if(!a)return;for(let i=0;i<5;i++){const t=a.currentTime+i*1.1;[[880,.4],[1760,.18],[2217,.1]].forEach(([hz,vol])=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=hz;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+1);o.connect(g).connect(a.destination);o.start(t);o.stop(t+1)})}}
-function tick(){if(S.brk&&Date.now()-S.brk.since>=S.brk.len){if(Date.now()-S.brk.since-S.brk.len<90000)ring();const h=S.history.find(x=>x.id===S.brk.hid);if(h)h.actual=S.brk.len;S.brk=null;save();return render()}
+let toastT;
+function toast(msg,label,fn){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.append(t)}
+t.innerHTML='';const m=document.createElement('span');m.textContent=msg;const b=document.createElement('button');b.textContent=label;
+b.onclick=()=>{fn();save();render();t.remove()};t.append(m,b);clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),label==='Undo'?7000:60000)}
+function awayCheck(){const c=S.cur,n=Date.now();if(!c||c.paused)return false;
+if(S.seen&&S.seen>=c.since&&n-S.seen>300000){const gap=n-S.seen;c.acc+=S.seen-c.since;c.paused=true;c.since=n;save();
+toast('Paused: you were away for '+words(gap),'Count it',()=>{const x=S.cur;if(x&&x.paused&&x.since===n){x.acc+=gap+Date.now()-n;x.paused=false;x.since=S.seen=Date.now()}});return true}
+if(!S.seen||S.seen<c.since||n-S.seen>5000){S.seen=n;save()}return false}
+function tick(){if(awayCheck())return render();if(S.brk&&Date.now()-S.brk.since>=S.brk.len){if(Date.now()-S.brk.since-S.brk.len<90000)ring();const h=S.history.find(x=>x.id===S.brk.hid);if(h)h.actual=S.brk.len;S.brk=null;save();return render()}
 if(!$('#time'))return;const c=S.cur,b=S.brk,f=focus(),p=pauses(),now=Date.now();
 const main=b?b.len-(now-b.since):f;document.title=c||b?fmt(main)+' · FLOWTIME':'FLOWTIME';document.body.classList.toggle('onbrk',!!b);document.body.classList.toggle('run',!!(b||c&&!c.paused));document.body.classList.toggle('pause',!!c?.paused);
 $('#time').innerHTML=fmt(main)+'<small>.'+String(Math.floor(Math.max(0,main)/10)%100).padStart(2,'0')+'</small>';$('#time').style.fontSize=main>=3600000?'40px':'';const L=$('#lab'),st=b?'BREAK':c?.paused?'PAUSED':'FOCUS';if(L.textContent!==st){L.textContent=st;L.style.color=b?'var(--bc)':st==='PAUSED'?'var(--mu)':'var(--tx)'}
@@ -162,9 +172,9 @@ if($('#curset'))$('#curset').textContent=words(f);document.querySelectorAll('[da
 if($('#ptot'))$('#ptot').textContent=`Total pauses: ${p.length} · Total ${fmt(sum(p))} · Average ${fmt(sum(p)/p.length)}`}
 let armed='',sel=6;
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,id=el.dataset.id,t=task(id);
-if(a==='toggle')toggle();if(a==='finish')finish();if(a==='reset')S.cur=null;if(a==='skip')endBreak();
+if(a==='toggle')toggle();if(a==='finish')finish();if(a==='reset'){const old=S.cur;S.cur=null;if(old)toast('Set reset','Undo',()=>{if(!S.cur){S.cur=old;S.seen=Date.now()}})}if(a==='skip')endBreak();
 if(a==='ratio'){S.ratio=+id;S.co=false}if(a==='custom')S.co=!(S.co??![3,4,5,6].includes(S.ratio));if(a==='day')sel=+id;if(a==='theme')S.theme=id;if(a==='done')t.done=!t.done;
-if(a==='del'){S.tasks=S.tasks.filter(x=>x!==t);if(S.active===id)S.active=''}
+if(a==='del'){const i=S.tasks.indexOf(t);S.tasks=S.tasks.filter(x=>x!==t);if(S.active===id)S.active='';toast('Task deleted','Undo',()=>{if(!task(t.id))S.tasks.splice(i,0,t)})}
 if(a==='focus'){if(S.cur&&S.cur.tid!==id)finish();S.active=id;if(!S.cur)start();else if(S.cur.paused)toggle()}
 if(a==='edit'){const row=el.parentElement;row.innerHTML=`<form data-edit="${id}" class="full" style="display:flex;gap:8px"><input required aria-label="Task name" style="flex:1;min-width:0"><button class="pos">Save</button></form>`;const i=row.querySelector('input');i.value=t.name;i.focus();return}
 save();render();fx(a,id)});
@@ -175,14 +185,26 @@ const enter=(el,x,y,t=0)=>go(el,[{opacity:0,transform:`translate(${x/3}px,${y/3}
 function intro(){enter($('#panel'),120,0);document.querySelectorAll('.chart i').forEach((b,i)=>go(b,[{height:'0px'},{height:b.style.height}],{...spring,delay:i*25,fill:'backwards'}))}
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=f.querySelector('input').value.trim();if(!v)return;
 f.dataset.edit?task(f.dataset.edit).name=v:S.tasks.push({id:'t'+Date.now(),name:v,done:false});f.querySelector('input').value='';save();render();$('#name')?.focus();enter([...document.querySelectorAll('.task')].pop(),200,0)});
-document.addEventListener('change',e=>{const v=Math.round(+e.target.value);if(v<1)return;if(e.target.id==='custom')S.ratio=v;else if(e.target.id==='target')S.target=v;else return;save();render()});
+document.addEventListener('change',e=>{let v=Math.round(+e.target.value);if(v<1)return;v=Math.min(v,60);if(e.target.id==='custom')S.ratio=v;else if(e.target.id==='target')S.target=v;else return;save();render()});
 document.addEventListener('click',e=>{const n=e.target.closest('[data-h]');if(n)location.hash=n.dataset.h});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.h!==undefined){e.preventDefault();location.hash=e.target.dataset.h}});
 addEventListener('hashchange',render);addEventListener('hashchange',()=>{if(tab()==='tasks')$('#name')?.focus()});
 addEventListener('hashchange',intro);
 addEventListener('hashchange',()=>{if(tab()!=='stats'||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const o={duration:300,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'};$('.use')?.animate([{opacity:0,transform:'translateY(60px)'},{opacity:1,transform:'none'}],o);document.querySelectorAll('.chart i').forEach((b,i)=>b.animate([{height:'0px',minHeight:'0px'},{height:b.style.height}],{...o,delay:60+i*35}))});
 addEventListener('keydown',e=>{if(e.code==='Space'&&!e.target.closest('button,input,a')){e.preventDefault();toggle();save();render()}});
-setInterval(tick,30);render();enter($('header'),0,-80);enter($('#view'),0,120,150);enter($('#panel'),120,0,300);
+setInterval(tick,30);const num=(v,d=0)=>Number.isFinite(+v)&&+v>=0?+v:d;
+function clean(d){if(!d||!Array.isArray(d.tasks)||!Array.isArray(d.history))throw 0;
+return{tasks:d.tasks.map((t,i)=>({id:/^t\d+$/.test(t.id)?t.id:'t'+i,name:String(t.name),done:!!t.done})),
+history:d.history.map(h=>({id:num(h.id),date:num(h.date),tid:String(h.tid||''),name:String(h.name),focus:num(h.focus),pauses:(Array.isArray(h.pauses)?h.pauses:[]).map(p=>num(p)),earned:num(h.earned),actual:num(h.actual)})),
+ratio:Math.min(60,Math.max(1,num(d.ratio,5))),theme:d.theme==='light'?'light':'dark'}}
+document.addEventListener('click',e=>{if(e.target.id==='imp')$('#file').click();
+if(e.target.id==='exp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='flowtime-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}});
+document.addEventListener('change',async e=>{if(e.target.id!=='file'||!e.target.files[0])return;
+try{const d=clean(JSON.parse(await e.target.files[0].text())),old=JSON.stringify(S);Object.assign(S,d,{cur:null,brk:null,bank:0,active:''});save();render();toast('Backup restored','Undo',()=>Object.assign(S,JSON.parse(old)))}
+catch(x){toast('That file is not a FLOWTIME backup','OK',()=>{})}});
+addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{Object.assign(S,JSON.parse(e.newValue));render()}catch(x){}});
+addEventListener('load',()=>setTimeout(()=>{if(S.brk&&audio()?.state!=='running')toast('Tap to turn the bell on','Turn on',()=>audio())},300));
+render();enter($('header'),0,-80);enter($('#view'),0,120,150);enter($('#panel'),120,0,300);
 </script>
   <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "a6009de27af3486b9a3ece0f62347529"}'></script><!-- End Cloudflare Web Analytics -->
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
