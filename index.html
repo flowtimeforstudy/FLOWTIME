@@ -158,6 +158,7 @@ $('#nav').innerHTML=['tasks','stats','settings'].map(t=>`<a tabindex="0" role="b
 const typed=$('#name')?.value;$('#view').innerHTML=views.timer();$('#panel').innerHTML=tab()?`<h1 style="text-align:center;margin-bottom:14px">${tab().toUpperCase()}</h1>`+views[tab()]():'';if(typed&&$('#name'))$('#name').value=typed;$('main').classList.toggle('open',!!tab());tick()}
 let AC;const audio=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}return AC};
 document.addEventListener('pointerdown',audio);document.addEventListener('keydown',audio);
+function ding(){const a=audio();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.frequency.value=1318.5;g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+1.1);o.connect(g).connect(a.destination);o.start(t);o.stop(t+1.1)}
 function ring(){const a=audio();if(!a)return;for(let i=0;i<5;i++){const t=a.currentTime+i*1.1;[[880,.4],[1760,.18],[2217,.1]].forEach(([hz,vol])=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=hz;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+1);o.connect(g).connect(a.destination);o.start(t);o.stop(t+1)})}}
 let toastT;
 function toast(msg,label,fn){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.append(t)}
@@ -178,7 +179,7 @@ if($('#curset'))$('#curset').textContent=words(f);document.querySelectorAll('[da
 if($('#ptot'))$('#ptot').textContent=`Total pauses: ${p.length} · Total ${fmt(sum(p))} · Average ${fmt(sum(p)/p.length)}`}
 let armed='',sel=6;
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,id=el.dataset.id,t=task(id);
-if(a==='toggle')toggle();if(a==='finish')finish();if(a==='reset'){const old=S.cur;S.cur=null;if(old)toast('Set reset','Undo',()=>{if(!S.cur){S.cur=old;S.seen=Date.now()}})}if(a==='skip')endBreak();
+if(a==='toggle')toggle();if(a==='finish'){finish();ding()}if(a==='reset'){const old=S.cur;S.cur=null;if(old)toast('Set reset','Undo',()=>{if(!S.cur){S.cur=old;S.seen=Date.now()}})}if(a==='skip')endBreak();
 if(a==='ratio'){S.ratio=+id;S.co=false}if(a==='custom')S.co=!(S.co??![3,4,5,6].includes(S.ratio));if(a==='day')sel=+id;if(a==='theme')S.theme=id;if(a==='done')t.done=!t.done;
 if(a==='del'){const i=S.tasks.indexOf(t);S.tasks=S.tasks.filter(x=>x!==t);if(S.active===id)S.active='';toast('Task deleted','Undo',()=>{if(!task(t.id))S.tasks.splice(i,0,t)})}
 if(a==='focus'){if(S.cur&&S.cur.tid!==id)finish();S.active=id;if(!S.cur)start();else if(S.cur.paused)toggle()}
