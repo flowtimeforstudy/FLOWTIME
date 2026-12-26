@@ -163,7 +163,7 @@ function ring(){const a=audio();if(!a)return;for(let i=0;i<5;i++){const t=a.curr
 let toastT;
 function toast(msg,label,fn){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.append(t)}
 t.innerHTML='';const m=document.createElement('span');m.textContent=msg;const b=document.createElement('button');b.textContent=label;
-b.onclick=()=>{fn();save();render();t.remove()};t.append(m,b);clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),label==='Undo'?7000:60000)}
+b.onclick=()=>{fn();save();render();t.remove()};t.append(m,b);clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),label==='Undo'?3000:60000)}
 function awayCheck(){const c=S.cur,n=Date.now();if(!c||c.paused)return false;
 if(S.seen&&S.seen>=c.since&&n-S.seen>300000){const gap=n-S.seen;c.acc+=S.seen-c.since;c.paused=true;c.since=n;save();
 toast('Paused: you were away for '+words(gap),'Count it',()=>{const x=S.cur;if(x&&x.paused&&x.since===n){x.acc+=gap+Date.now()-n;x.paused=false;x.since=S.seen=Date.now()}});return true}
