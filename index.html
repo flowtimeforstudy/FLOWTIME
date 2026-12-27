@@ -11,7 +11,6 @@
 <meta property="og:url" content="https://flowtimeforstudy.github.io/FLOWTIME/">
 <link rel="canonical" href="https://flowtimeforstudy.github.io/FLOWTIME/">
 <meta name="claude:search" content="FLOWTIME is a focus timer with a task checklist. An open-ended stopwatch earns a break from a chosen ratio, and a bell rings when the break ends. It also shows daily focus statistics, with light and dark themes.">
-<meta name="description" content="موقع Flow Time مجاني للمذاكرة وتنظيم الوقت وإدارة المهام.">
   <style>
 :root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#000;--card:#ffffff0f;--tx:#f7f2ec;--mu:#aa9f94;--line:#ffffff1f;color-scheme:dark}
 body{--ac:#fff}
@@ -90,6 +89,7 @@ body.fsmode{overflow:hidden;height:100vh}
 body.fsmode header nav,body.fsmode header h1,body.fsmode #panel,body.fsmode footer,body.fsmode div[style*="height:18vh"]{display:none!important}
 body.fsmode main,body.fsmode .cols{height:100vh;display:flex;align-items:center;justify-content:center}
 body.fsmode #view{width:100%;max-width:420px}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none!important;filter:none!important}
 </style><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke-width='5' stroke-linecap='round'%3E%3Ccircle cx='24' cy='24' r='24' fill='%23000'/%3E%3Cg transform='translate(4.8 4.8) scale(.8)'%3E%3Cpath d='M24 6a18 18 0 1 1-18 18' stroke='%23fff'/%3E%3Cpath d='M6 24A18 18 0 0 1 15 8.4' stroke='%2330d158'/%3E%3Ccircle cx='24' cy='6' r='5' fill='%2330d158'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#000000">
@@ -108,7 +108,7 @@ body.fsmode #view{width:100%;max-width:420px}
 <p style="color:#7fae92;font-size:13px;margin-top:8px;max-width:360px">Study until you reach your flow state.</p>
 <p style="margin-top:16px"><a href="https://www.facebook.com/abdurrahmansamra" target="_blank" rel="noopener" aria-label="Facebook" style="display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#fff;color:#06150c"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M15 3h-2.5A4.5 4.5 0 0 0 8 7.5V10H6v3h2v8h3v-8h2.5l.5-3H11V7.5c0-.6.4-1 1-1H15z"/></svg></a></p>
 <div style="margin-top:28px;padding-top:16px;border-top:1px solid #1a3324">
-<span style="color:#7fae92;font-size:12px">© 2027 FLOWTIME. All rights reserved.</span>
+<span style="color:#7fae92;font-size:12px">© <span id="yr">2026</span> FLOWTIME. All rights reserved.</span>
 </div>
 </div>
 </footer>
@@ -126,25 +126,25 @@ const day=d=>new Date(d).toDateString();
 const task=id=>S.tasks.find(t=>t.id===id);
 const focus=()=>S.cur?S.cur.acc+(S.cur.paused?0:Date.now()-S.cur.since):0;
 const pauses=()=>S.cur?S.cur.pauses.concat(S.cur.paused?[Date.now()-S.cur.since]:[]):[];
-const earned=()=>focus()/S.ratio;
+const earned=()=>focus()/(S.cur?.ratio||S.ratio);
 const today=()=>S.history.filter(h=>day(h.date)===day(Date.now()));
 const spent=id=>sum(S.history.filter(h=>h.tid===id),h=>h.focus)+(S.cur&&S.cur.tid===id?focus():0);
 function endBreak(){if(!S.brk)return;const h=S.history.find(x=>x.id===S.brk.hid);if(h)h.actual=Date.now()-S.brk.since;S.bank=Math.max(0,S.brk.len-(Date.now()-S.brk.since));S.brk=null}
-function start(){endBreak();S.cur={tid:S.active,acc:0,since:Date.now(),paused:false,pauses:[]}}
+function start(){endBreak();S.cur={tid:S.active,ratio:S.ratio,acc:0,since:Date.now(),paused:false,pauses:[]}}
 function toggle(){const c=S.cur;if(!c)return start();const d=Date.now()-c.since;c.paused?c.pauses.push(d):c.acc+=d;c.paused=!c.paused;c.since=Date.now()}
-function finish(){const c=S.cur,p=pauses(),f=focus(),id=Date.now();
-S.history.push({id,date:id,tid:c.tid,name:task(c.tid)?.name||'No task',focus:f,pauses:p,earned:f/S.ratio,actual:0});
-const left=f/S.ratio+(S.bank||0);S.cur=null;S.bank=left<1000?left:0;if(left>=1000)S.brk={hid:id,since:id,len:left}}
+function finish(){const c=S.cur,p=pauses(),f=focus(),id=Date.now(),r=c.ratio||S.ratio;
+S.history.push({id,date:id,tid:c.tid,name:task(c.tid)?.name||'No task',focus:f,pauses:p,earned:f/r,actual:0});
+const left=f/r+(S.bank||0);S.cur=null;S.bank=left<1000?left:0;if(left>=1000)S.brk={hid:id,since:id,len:left}}
 const tab=()=>['tasks','stats','settings'].includes(location.hash.slice(1))?location.hash.slice(1):'';
 const words=ms=>{const m=Math.floor(ms/60000),h=Math.floor(m/60),p=(n,w)=>n+' '+w+(n===1?'':'s');return m<1?'less than a minute':[h?p(h,'hour'):'',m%60?p(m%60,'minute'):''].filter(Boolean).join(' ')};
-const btn=(a,label,cls='',id='')=>`<button data-a="${a}" data-id="${id}" class="${cls}">${label}</button>`;
+const btn=(a,label,cls='',id='',dis='')=>`<button data-a="${a}" data-id="${id}" class="${cls}"${dis?' disabled':''}>${label}</button>`;
 const list=p=>p.map((x,i)=>`<div class="row"><span>Pause ${i+1}</span><b>${fmt(x)}</b></div>`).join('');
 function ticks(){let s='';for(let i=0;i<60;i++)s+=`<line x1="150" y1="6" x2="150" y2="${i%5?12:18}" stroke="var(--mu)" stroke-width="${i%5?1:2}" opacity=".6" transform="rotate(${i*6} 150 150)"/>`;return s}
 const views={
 timer(){const c=S.cur,n=today().length+1;
 const state=c?(c.paused?'Paused':'Active'):S.brk?'On break':'Ready';
 const t=task(c?c.tid:S.active);
-return `<div class="pills"><span class="mu">Break</span>${[3,4,5,6].map(x=>btn('ratio','1/'+x,S.ratio===x?'go':'',x)).join('')}${[3,4,5,6].includes(S.ratio)?'':btn('ratio','1/'+S.ratio,'go',S.ratio)}</div>
+return `<div class="pills"${c?' title="Break ratio is locked during focus"':''}><span class="mu">Break</span>${[3,4,5,6].map(x=>btn('ratio','1/'+x,(c?.ratio||S.ratio)===x?'go':'',x,c?'disabled':'')).join('')}${[3,4,5,6].includes(c?.ratio||S.ratio)?'':btn('ratio','1/'+(c?.ratio||S.ratio),'go',c?.ratio||S.ratio,c?'disabled':'')}</div>
 
 <div class="dial"><svg viewBox="0 0 300 300" aria-hidden="true">${ticks()}
 <circle cx="150" cy="150" r="120" fill="none" stroke="var(--line)" stroke-width="7"/>
@@ -166,8 +166,8 @@ const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]),top=rows[0]?.[1]||1,box=(k,
 return `<div class="use"><div class="dh"><strong>${x.d.toLocaleDateString('en-GB',{weekday:'long'})}</strong><span>${x.d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</span></div><b>${hm(x.f)}</b><span class="mu">${hm(Math.abs(diff))} ${diff<0?'less':'more'} than the day before</span>
 <div class="chart"><div class="avg" style="bottom:${24+avg/max*120}px"></div>${w.map((a,i)=>`<button data-a="day" data-id="${i}" class="${i===sel?'on':''}" aria-label="${a.d.toDateString()} ${hm(a.f)}"><u>${hm(a.f)}</u><i style="height:${a.f/max*120}px"></i>${a.d.toLocaleDateString('en',{weekday:'narrow'})}</button>`).join('')}</div>
 <span class="mu">Daily average ${hm(avg)}</span></div>`},
-settings(){const custom=S.co??![3,4,5,6].includes(S.ratio);return `<h2>Break length</h2><div class="seg">${[3,4,5,6].map(n=>btn('ratio','1/'+n,!custom&&S.ratio===n?'go':'',n)).join('')}</div>
-<div class="cust">${btn('custom','Custom',custom||![3,4,5,6].includes(S.ratio)?'go':'')}${custom?`<label for="custom">1 /</label><input id="custom" type="number" min="1" max="60" value="${S.ratio}">`:''}</div>
+settings(){const custom=S.co??![3,4,5,6].includes(S.ratio),locked=!!S.cur,r=S.cur?.ratio||S.ratio;return `<h2>Break length</h2><div class="seg">${[3,4,5,6].map(n=>btn('ratio','1/'+n,!custom&&r===n?'go':'',n,locked?'disabled':'')).join('')}</div>
+<div class="cust">${btn('custom','Custom',custom||![3,4,5,6].includes(r)?'go':'','',locked?'disabled':'')}${custom?`<label for="custom">1 /</label><input id="custom" type="number" min="1" max="60" value="${r}"${locked?' disabled':''}>`:''}</div>${locked?'<p class="mu" style="text-align:center;margin-bottom:12px">Break ratio is locked during focus.</p>':''}
 <h2>Theme</h2><div class="seg two">${['light','dark'].map(x=>btn('theme',x.toUpperCase(),(S.theme||'dark')===x?'go':'',x)).join('')}</div>
 <h2>Backup</h2><div class="seg two"><button id="exp">Export</button><button id="imp">Import</button></div><input type="file" id="file" accept=".json,application/json" hidden>
 <p class="mu">Your data is saved in this browser only.</p>`}};
@@ -202,7 +202,7 @@ if($('#ptot'))$('#ptot').textContent=`Total pauses: ${p.length} · Total ${fmt(s
 let armed='',sel=6;
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,id=el.dataset.id,t=task(id);
 if(a==='toggle')toggle();if(a==='finish'){finish();ding()}if(a==='reset'){S.cur=null;S.bank=0;S.brk=null;S.seen=null}if(a==='skip')endBreak();
-if(a==='ratio'){S.ratio=+id;S.co=false}if(a==='custom')S.co=!(S.co??![3,4,5,6].includes(S.ratio));if(a==='day')sel=+id;if(a==='theme')S.theme=id;if(a==='done')t.done=!t.done;
+if(a==='ratio'&&!S.cur){S.ratio=+id;S.co=false}if(a==='custom'&&!S.cur)S.co=!(S.co??![3,4,5,6].includes(S.ratio));if(a==='day')sel=+id;if(a==='theme')S.theme=id;if(a==='done')t.done=!t.done;
 if(a==='del'){S.tasks=S.tasks.filter(x=>x!==t);if(S.active===id)S.active=''}
 if(a==='focus'){if(S.cur&&S.cur.tid!==id)finish();S.active=id;if(!S.cur)start();else if(S.cur.paused)toggle()}
 if(a==='edit'){const row=el.parentElement;row.innerHTML=`<form data-edit="${id}" class="full" style="display:flex;gap:8px"><input required aria-label="Task name" style="flex:1;min-width:0"><button class="pos">Save</button></form>`;const i=row.querySelector('input');i.value=t.name;i.focus();return}
@@ -214,7 +214,7 @@ const enter=(el,x,y,t=0)=>go(el,[{opacity:0,transform:`translate(${x/3}px,${y/3}
 function intro(){enter($('#panel'),120,0);document.querySelectorAll('.chart i').forEach((b,i)=>go(b,[{height:'0px'},{height:b.style.height}],{...spring,delay:i*25,fill:'backwards'}))}
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=f.querySelector('input').value.trim();if(!v)return;
 f.dataset.edit?task(f.dataset.edit).name=v:S.tasks.push({id:'t'+Date.now(),name:v,done:false});f.querySelector('input').value='';save();render();$('#name')?.focus();enter([...document.querySelectorAll('.task')].pop(),200,0)});
-document.addEventListener('change',e=>{let v=Math.round(+e.target.value);if(v<1)return;v=Math.min(v,60);if(e.target.id==='custom')S.ratio=v;else if(e.target.id==='target')S.target=v;else return;save();render()});
+document.addEventListener('change',e=>{let v=Math.round(+e.target.value);if(v<1)return;v=Math.min(v,60);if(e.target.id==='custom'){if(S.cur)return;S.ratio=v}else if(e.target.id==='target')S.target=v;else return;save();render()});
 document.addEventListener('click',e=>{const n=e.target.closest('[data-h]');if(n)location.hash=n.dataset.h});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.h!==undefined){e.preventDefault();location.hash=e.target.dataset.h}});
 addEventListener('hashchange',render);addEventListener('hashchange',()=>{if(tab()==='tasks')$('#name')?.focus()});
@@ -236,6 +236,7 @@ addEventListener('load',()=>setTimeout(()=>{if(S.brk&&audio()?.state!=='running'
 function fsIcon(){const on=!!document.fullscreenElement;document.body.classList.toggle('fsmode',on);location.hash='';$('#fs').innerHTML=on?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v3a2 2 0 0 1-2 2H4M15 3v3a2 2 0 0 0 2 2h3M4 16h3a2 2 0 0 1 2 2v3M20 16h-3a2 2 0 0 0-2 2v3"/></svg>':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/></svg>'}
 $('#fs').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.()};
 document.addEventListener('fullscreenchange',fsIcon);
+$('#yr').textContent=new Date().getFullYear();
 render();enter($('header'),0,-80);enter($('#view'),0,120,150);enter($('#panel'),120,0,300);fsIcon();
 </script>
   <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "a6009de27af3486b9a3ece0f62347529"}'></script><!-- End Cloudflare Web Analytics -->
