@@ -38,6 +38,7 @@ button{cursor:pointer;transition:transform .15s,filter .2s,background .3s}button
 .warn{border-color:var(--ac);color:var(--ac)}
 .ctl{align-items:center}.round{width:60px;height:60px;border-radius:50%;padding:0;font-size:22px}.main{min-width:180px;font-size:18px}
 .pills{display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap}.pills button{border:0;border-radius:99px;padding:6px 14px}
+.pills.locked button{opacity:.45;cursor:not-allowed;pointer-events:none}
 .brkbox{text-align:center;margin:16px 0 8px;padding:12px;border:1px solid color-mix(in srgb,var(--bc,#30d158) 40%,transparent);background:color-mix(in srgb,var(--bc,#30d158) 8%,transparent);border-radius:16px;color:var(--bc,#30d158)}
 .sw{border-radius:99px;display:flex;align-items:center;gap:6px}.sw i{width:18px;height:18px;border-radius:50%;margin-right:-10px}.sw span{margin-left:12px}.sw.sel{border-color:var(--tx);background:var(--line)}.brkbox b{display:block;font-size:40px;font-weight:400;font-variant-numeric:tabular-nums}
 a.chip{color:var(--tx);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:6px 14px;background:var(--card)}
@@ -144,7 +145,8 @@ const views={
 timer(){const c=S.cur,n=today().length+1;
 const state=c?(c.paused?'Paused':'Active'):S.brk?'On break':'Ready';
 const t=task(c?c.tid:S.active);
-return `<div class="pills"><span class="mu">Break</span>${[3,4,5,6].map(x=>btn('ratio','1/'+x,S.ratio===x?'go':'',x)).join('')}${[3,4,5,6].includes(S.ratio)?'':btn('ratio','1/'+S.ratio,'go',S.ratio)}</div>
+const locked=!!c;
+return `<div class="pills${locked?' locked':''}"><span class="mu">Break</span>${[3,4,5,6].map(x=>btn(locked?'':'ratio','1/'+x,S.ratio===x?'go':'',x)).join('')}${[3,4,5,6].includes(S.ratio)?'':btn(locked?'':'ratio','1/'+S.ratio,'go',S.ratio)}</div>
 
 <div class="dial"><svg viewBox="0 0 300 300" aria-hidden="true">${ticks()}
 <circle cx="150" cy="150" r="120" fill="none" stroke="var(--line)" stroke-width="7"/>
