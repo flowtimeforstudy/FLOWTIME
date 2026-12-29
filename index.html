@@ -8,8 +8,8 @@
 <meta property="og:title" content="FLOWTIMEZ — Free Study Focus Timer">
 <meta property="og:description" content="FLOWTIMEZ is a free study timer. Focus for as long as you like, and your break is calculated automatically from how long you focused. Includes a task list and daily focus stats.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://flowtimeforstudy.github.io/FLOWTIME/">
-<link rel="canonical" href="https://flowtimeforstudy.github.io/FLOWTIME/">
+<meta property="og:url" content="https://flowtimez.com/">
+<link rel="canonical" href="https://flowtimez.com/">
 <meta name="claude:search" content="FLOWTIMEZ is a focus timer with a task checklist. An open-ended stopwatch earns a break from a chosen ratio, and a bell rings when the break ends. It also shows daily focus statistics, with light and dark themes.">
 <meta name="description" content="موقع Flow Time مجاني للمذاكرة وتنظيم الوقت وإدارة المهام.">
   <style>
@@ -82,7 +82,11 @@ main,main.open{max-width:1040px}header{justify-content:flex-start!important}
 main,main.open{max-width:none}.cols{width:100%;max-width:1040px;margin-inline:auto}
 .seg.two{grid-template-columns:1fr 1fr}
 :root[data-theme=light]{--bg:#f2f2f7;--card:#fff;--tx:#111113;--mu:#636368;--line:#0000001f;color-scheme:light;background:#f2f2f7}
-:root[data-theme=light] :is(.use,.seg,header nav){background:#fff}
+:root[data-theme=light] :is(.use,.seg){background:#fff}
+:root[data-theme=light] header nav{gap:10px}
+:root[data-theme=light] header nav a:not(.on){background:#ececef;border:1px solid #d6d6db}
+:root[data-theme=light] .pills{gap:10px}
+:root[data-theme=light] .pills button:not(.go){background:#ececef;border:1px solid #d6d6db;color:var(--tx)}
 :root[data-theme=light] :is(.go,.seg button.go,header nav a.on){background:#111113;border-color:#111113;color:#fff}
 :root[data-theme=light] .chart i{background:#d1d1d6}:root[data-theme=light] .chart .on{color:#111113}:root[data-theme=light] .chart .on i{background:#30d158}:root[data-theme=light] .chart u{background:#111113;color:#fff}
 :root[data-theme=light] :is(.task.ok,.pos,.brkbtn,.dh span){color:#178a3d}
@@ -102,11 +106,11 @@ body.fsmode #view{width:100%;max-width:420px}
 <button id="fs" aria-label="Full screen" style="display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:50%"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/></svg></button></header>
 <div class="cols"><div id="panel"></div><div id="view"></div></div>
 <div style="height:18vh"></div>
-<footer style="background:#06150c;border-top:1px solid #1a3324;margin-top:40px;padding:36px 18px 18px">
+<footer style="background:#06150c;border-top:1px solid #1a3324;border-radius:28px 28px 0 0;margin-top:40px;padding:36px 18px 32px">
 <div style="max-width:640px;margin:0 auto">
 <div style="display:flex;align-items:center;gap:9px">
 <svg width="24" height="24" viewBox="0 0 48 48" fill="none" stroke-width="5" stroke-linecap="round" aria-hidden="true"><path d="M24 6a18 18 0 1 1-18 18" stroke="#fff"/><path d="M6 24A18 18 0 0 1 15 8.4" stroke="#30d158"/><circle cx="24" cy="6" r="5" fill="#30d158"/></svg>
-<span style="font-weight:700;letter-spacing:.14em;font-size:15px">FLOWTIMEZ</span>
+<span style="font-weight:700;letter-spacing:.14em;font-size:15px;color:#fff">FLOWTIMEZ</span>
 </div>
 <p style="color:#7fae92;font-size:13px;margin-top:8px;max-width:360px">Study until you reach your flow state.</p>
 <p style="margin-top:16px"><a href="https://www.facebook.com/abdurrahmansamra" target="_blank" rel="noopener" aria-label="Facebook" style="display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#fff;color:#06150c"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M15 3h-2.5A4.5 4.5 0 0 0 8 7.5V10H6v3h2v8h3v-8h2.5l.5-3H11V7.5c0-.6.4-1 1-1H15z"/></svg></a></p>
@@ -170,8 +174,8 @@ const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]),top=rows[0]?.[1]||1,box=(k,
 return `<div class="use"><div class="dh"><strong>${x.d.toLocaleDateString('en-GB',{weekday:'long'})}</strong><span>${x.d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</span></div><b>${hm(x.f)}</b><span class="mu">${hm(Math.abs(diff))} ${diff<0?'less':'more'} than the day before</span>
 <div class="chart"><div class="avg" style="bottom:${24+avg/max*120}px"></div>${w.map((a,i)=>`<button data-a="day" data-id="${i}" class="${i===sel?'on':''}" aria-label="${a.d.toDateString()} ${hm(a.f)}"><u>${hm(a.f)}</u><i style="height:${a.f/max*120}px"></i>${a.d.toLocaleDateString('en',{weekday:'narrow'})}</button>`).join('')}</div>
 <span class="mu">Daily average ${hm(avg)}</span></div>`},
-settings(){const custom=S.co??![3,4,5,6].includes(S.ratio);return `<h2>Break length</h2><div class="seg">${[3,4,5,6].map(n=>btn('ratio','1/'+n,!custom&&S.ratio===n?'go':'',n)).join('')}</div>
-<div class="cust">${btn('custom','Custom',custom||![3,4,5,6].includes(S.ratio)?'go':'')}${custom?`<label for="custom">1 /</label><input id="custom" type="number" min="1" max="60" value="${S.ratio}">`:''}</div>
+settings(){const custom=S.co??![3,4,5,6].includes(S.ratio),locked=!!S.cur;return `<h2>Break length</h2>${locked?'<p class="mu" style="margin-bottom:10px">Finish or reset your current set to change this.</p>':''}<div class="seg" style="${locked?'opacity:.45;pointer-events:none':''}">${[3,4,5,6].map(n=>btn(locked?'':'ratio','1/'+n,!custom&&S.ratio===n?'go':'',n)).join('')}</div>
+<div class="cust" style="${locked?'opacity:.45;pointer-events:none':''}">${btn(locked?'':'custom','Custom',custom||![3,4,5,6].includes(S.ratio)?'go':'')}${custom?`<label for="custom">1 /</label><input id="custom" type="number" min="1" max="60" value="${S.ratio}" ${locked?'disabled':''}>`:''}</div>
 <h2>Theme</h2><div class="seg two">${['light','dark'].map(x=>btn('theme',x.toUpperCase(),(S.theme||'dark')===x?'go':'',x)).join('')}</div>
 <h2>Backup</h2><div class="seg two"><button id="exp">Export</button><button id="imp">Import</button></div><input type="file" id="file" accept=".json,application/json" hidden>
 <p class="mu">Your data is saved in this browser only.</p>`}};
